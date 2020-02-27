@@ -1,0 +1,47 @@
+#include <bits/stdc++.h>
+
+using namespace std;
+
+double EPS = 0.0000001;
+
+struct hole {
+    int r, x, y, z;
+    double volume() {
+        return 4/3*M_PI*pow(r, 3);
+    } 
+};
+
+int main() {
+    int N, S;
+    cin >> N >> S;
+
+    vector<hole> holes(N);
+    for(int i = 0; i < N; ++i) {
+        cin >> holes[i].r >> holes[i].x >> holes[i].y >> holes[i].z;
+    }
+
+    sort(begin(holes), end(holes), [](const hole &a, const hole &b) {
+        return a.z < b.z;
+    });
+
+    double total_weight = 100000*100000*100000;
+    for(hole &h: holes) {
+        total_weight -= h.volume;
+    }
+
+    double slice_weight = total_weight / S;
+
+    int left_edge = 0;
+    for(int s = 0; s < S; ++s) {
+        double lo = left_edge;
+        double hi = 100000;
+        while(hi - lo > EPS) {
+            double mid = lo + (hi - lo) / 2;
+
+            auto hole_start = upper_bound(begin(holes), end(holes), left_edge-50000);
+            auto hole_end = lower_bound(begin(holes), end(holes), mid+50000);
+
+            
+        }
+    }
+}

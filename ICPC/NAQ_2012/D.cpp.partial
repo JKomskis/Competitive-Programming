@@ -1,0 +1,113 @@
+#include <bits/stdc++.h>
+
+using namespace std;
+
+struct edge {
+    int dest;
+    int capacity;
+};
+
+int gcf(int u, int v)
+{
+    return (v != 0) ? gcf(v, u % v) : u;
+}
+
+bool bfs(unordered_map<int, unordered_map<int, int>> &adj_list, int s, int t, unordered_map<int, int> &parent) 
+{
+    queue<int> q; 
+    q.push(s); 
+    unordered_set<int> visited;
+    parent[s] = -1; 
+  
+    // Standard BFS Loop 
+    while (!q.empty()) 
+    { 
+        int u = q.front(); 
+        q.pop(); 
+        //cout << "u " << u << endl;
+
+        for(auto neighbor: adj_list[u]) {
+            if(visited.count(neighbor.first) == 0 && neighbor.second > 0) {
+                q.push(neighbor.first);
+                parent[neighbor.first] = u;
+                visited.insert(neighbor.first);
+            }
+        }
+
+        if(u == t) {
+            return true;
+        }
+    } 
+  
+    // If we reached sink in BFS starting from source, then return 
+    // true, else false 
+    return (visited.count(t) == 1); 
+} 
+
+int fordFulkerson(unordered_map<int, unordered_map<int, int>> &adj_list, int s, int t) 
+{ 
+    int u, v; 
+  
+    unordered_map<int, int> parent;
+  
+    int max_flow = 0;
+  
+    // Augment the flow while tere is path from source to sink 
+    while (bfs(adj_list, s, t, parent)) 
+    { 
+        //cout << "here" << endl;
+        // Find minimum residual capacity of the edges along the 
+        // path filled by BFS. Or we can say find the maximum flow 
+        // through the path found. 
+        int path_flow = INT_MAX; 
+        for (v=t; v!=s; v=parent[v]) 
+        { 
+            //cout << "v " << v;
+            u = parent[v]; 
+            path_flow = min(path_flow, adj_list[u][v]); 
+        } 
+
+        //cout << "path flow " << path_flow << endl;
+  
+        // update residual capacities of the edges and reverse edges 
+        // along the path 
+        for (v=t; v != s; v=parent[v]) 
+        { 
+            u = parent[v]; 
+            adj_list[u][v] -= path_flow; 
+            adj_list[v][u] += path_flow; 
+        } 
+  
+        // Add path flow to overall flow 
+        max_flow += path_flow; 
+    } 
+  
+    // Return the overall flow 
+    return max_flow; 
+} 
+
+int main() {
+    int N;
+    cin >> N;
+    vector<int> rooms(N);
+    int source = INT_MAX;
+    int sink = INT_MIN;
+    for(int i = 0; i < N; ++i) {
+        cin >> rooms[i];
+        source = min(source, rooms[i]);
+        sink = max(sink, rooms[i]);
+    }
+
+    unordered_map<int, unordered_map<int, int>> adj_list;
+    for(int i = 0; i < N; ++i) {
+        for(int j = i+1; j < N; ++j) {
+            int capacity = gcf(rooms[i], rooms[j]);
+            if(capacity > 1) {
+                adj_list[rooms[i]][rooms[j]] = capacity;
+                adj_list[rooms[j]][rooms[i]] = capacity;
+            }
+        }
+    }
+
+    cout << fordFulkerson(adj_list, source, sink);
+}
