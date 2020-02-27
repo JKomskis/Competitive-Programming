@@ -1,0 +1,64 @@
+#include <bits/stdc++.h>
+
+using namespace std;
+
+static long long x0, y0, ax, ay, bx, by, xs, ys, t;
+static long long dist[60][60];
+static vector<pair<long long, long long>> points(60);
+
+long long get_dist(pair<long long, long long> start, pair<long long, long long> end) {
+    return abs(start.first - end.first) + abs(start.second - end.second);
+}
+
+struct state {
+    long long pos_idx;
+    bool visited[60];
+    long long time_left;
+    int collected;
+
+    state(long long pi, long long tl, int c): pos_idx(pi), time_left(tl), collected(c) {
+        memset(visited, false, sizeof visited);
+    }
+};
+
+int main() {
+    cin >> x0 >> y0 >> ax >> ay >> bx >> by >> xs >> ys >> t;
+
+    long long x = x0, y = y0;
+    points[0] = {xs, ys};
+    for(int i = 0; i <= 58; ++i) {
+        points[i+1].first = x;
+        points[i+1].second = y;
+
+        x = x * ax + bx;
+        y = y * ay + by;
+    }
+
+    for(int s = 0; s < 60; ++s) {
+        for(int e = 0; e < 60; ++e) {
+            dist[s][e] = get_dist(points[s], points[e]);
+        }
+    }
+
+    queue<state> q;
+    q.push({0, t, 0});
+    q.back().visited[0] = true;
+    int ans = 0;
+    while(!q.empty()) {
+        state curr = q.front();
+        q.pop();
+
+        ans = max(ans, curr.collected);
+
+        for(int i = 0; i < 60; ++i) {
+            if(!curr.visited[i] && curr.time_left >= dist[curr.pos_idx][i]) {
+                q.push({i, curr.time_left - dist[curr.pos_idx][i], curr.collected+1});
+                for(int j = 0; j < 60; ++j) {
+                    q.back().visited[j] = curr.visited[j];
+                }
+                q.back().visited[i] = true;
+            }
+        }
+    }
+    cout << ans << endl;
+}

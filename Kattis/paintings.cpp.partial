@@ -1,0 +1,76 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+static int N;
+static int ans = 0;
+static vector<string> preferences;
+static vector<string> favorite;
+static unordered_map<string, unordered_set<string>> hideous;
+
+void enumerate(int depth, string last_color, unordered_set<string>& used) {
+	if(depth == N) {
+		++ans;
+		return;
+	}
+	
+	for(string &color: preferences) {
+		if(used.find(color) != used.end()) continue;
+		if(hideous[last_color].find(color) == hideous[last_color].end()) {
+			used.insert(color);
+			if(favorite.size() < N) favorite.push_back(color);
+			enumerate(depth+1, color, used);
+			used.erase(color);
+			if(favorite.size() < N) favorite.pop_back();
+		}	
+	}
+}
+
+int main() {
+	ios_base::sync_with_stdio(0);
+	cin.tie(0);
+	
+	int cases;
+	cin >> cases;
+	while(cases --> 0) {
+		ans = 0;
+		preferences.clear();
+		favorite.clear();
+		hideous.clear();
+		cin >> N;
+		
+		for(int i = 0; i < N; ++i) {
+			string color;
+			cin >> color;
+			preferences.push_back(color);
+		}
+		
+		int hideous_pairs;
+		cin >> hideous_pairs;
+		for(int i = 0; i < hideous_pairs; ++i) {
+			string first, second;
+			cin >> first >> second;
+			if(hideous.find(first) == hideous.end()) {
+				unordered_set<string> colors;
+				colors;
+				hideous[first] = colors;
+			}
+			hideous[first].insert(second);
+			if(hideous.find(second) == hideous.end()) {
+				unordered_set<string> colors;
+				colors;
+				hideous[second] = colors;
+			}
+			hideous[second].insert(first);
+		}
+		
+		unordered_set<string> used;
+		enumerate(0, "", used);
+		cout << ans << "\n";
+		cout << favorite[0];
+		for(int i = 1; i < N; ++i) {
+			cout << " " << favorite[i];
+		}
+		cout << "\n";
+	}
+	cout << flush;
+}

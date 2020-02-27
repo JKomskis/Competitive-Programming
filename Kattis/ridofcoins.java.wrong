@@ -1,0 +1,166 @@
+import java.util.*;
+
+public class ridofcoins {
+	public static void main(String[] args) {
+		Scanner in = new Scanner(System.in);
+		CoinVector[][] decompositions = 
+		{
+			{/*new CoinVector(1, 0, 0, 0)*/},
+			{new CoinVector(5, 0, 0, 0)/*, new CoinVector(0, 1, 0, 0)*/},
+			{new CoinVector(10, 0, 0, 0), new CoinVector(5, 1, 0, 0), new CoinVector(0, 2, 0, 0)/*, new CoinVector(0, 0, 1, 0)*/},
+			{new CoinVector(25, 0, 0, 0), new CoinVector(20, 1, 0, 0), new CoinVector(15, 2, 0, 0), new CoinVector(15, 0, 1, 0), new CoinVector(10, 3, 0, 0), new CoinVector(10, 1, 1, 0), new CoinVector(5, 4, 0, 0), new CoinVector(5, 2, 1, 0), new CoinVector(5, 0, 2, 0), new CoinVector(0, 5, 0, 0), new CoinVector(0, 3, 1, 0), new CoinVector(0, 1, 2, 0)/*, new CoinVector(0, 0, 0, 1)*/}
+		};
+		
+		int total = in.nextInt();
+		
+		if(total == 0) {
+			System.out.println(0);
+			return;
+		}
+		
+		CoinVector per = new CoinVector(in.nextInt(), in.nextInt(), in.nextInt(), in.nextInt());
+		
+		CoinVector totalVector = new CoinVector();
+		while(total >= 25) {
+			total -= 25;
+			totalVector.q += 1;
+		}
+		while(total >= 10) {
+			total -= 10;
+			totalVector.d += 1;
+		}
+		while(total >= 5) {
+			total -= 5;
+			totalVector.n += 1;
+		}
+		totalVector.p += total;
+		System.out.println(totalVector);
+		per.subtract(totalVector);
+
+		int maxCoins = 0;
+		boolean done = false;
+		while(totalVector.q > 0 && !done) {
+			System.out.println("total vector " + totalVector);
+			for(int i = decompositions[3].length-1; i >= 0; --i) {
+				if(per.canSubtract(decompositions[3][i])) {
+					System.out.println(decompositions[3][i]);
+					per.subtract(decompositions[3][i]);
+					per.q += 1;
+					totalVector.q -= 1;
+					totalVector.add(decompositions[3][i]);
+					maxCoins += decompositions[3][i].numCoins();
+					break;
+				} else if(i == 0) {
+					done = true;
+				}
+			}
+		}
+		done = false;
+		while(totalVector.d > 0 && !done) {
+			System.out.println("total vector " + totalVector);
+			for(int i = decompositions[2].length-1; i >= 0; --i) {
+				if(per.canSubtract(decompositions[2][i])) {
+					System.out.println(decompositions[2][i]);
+					per.subtract(decompositions[2][i]);
+					per.d += 1;
+					totalVector.d -= 1;
+					totalVector.add(decompositions[2][i]);
+					maxCoins += decompositions[2][i].numCoins();
+					break;
+				} else if(i == 0) {
+					done = true;
+				}
+			}
+		}
+		done = false;
+		while(totalVector.n > 0 && !done) {
+			System.out.println("total vector " + totalVector);
+			for(int i = decompositions[1].length-1; i >= 0; --i) {
+				if(per.canSubtract(decompositions[1][i])) {
+					System.out.println(decompositions[1][i]);
+					per.subtract(decompositions[1][i]);
+					per.n += 1;
+					totalVector.n -= 1;
+					totalVector.add(decompositions[1][i]);
+					maxCoins += decompositions[1][i].numCoins();
+					break;
+				} else if(i == 0) {
+					done = true;
+				}
+			}
+		}
+		done = false;
+		/*while(totalVector.p > 0 && !done) {
+			System.out.println("total vector " + totalVector);
+			for(int i = decompositions[0].length-1; i >= 0; --i) {
+				if(per.canSubtract(decompositions[0][i])) {
+					System.out.println(decompositions[0][i]);
+					per.subtract(decompositions[0][i]);
+					totalVector.p -= 1;
+					totalVector.add(decompositions[0][i]);
+					maxCoins += decompositions[0][i].numCoins();
+					break;
+				} else if(i == decompositions[0].length - 1) {
+					done = true;
+				}
+			}
+		}*/
+		
+		System.out.println("per " + per);
+		System.out.println( per.isValid() ? totalVector.numCoins() : "Impossible" );
+	}
+}
+
+class CoinVector {
+	public int p;
+	public int n;
+	public int d;
+	public int q;
+	
+	public CoinVector() { new CoinVector(0, 0, 0, 0); }
+	public CoinVector(int p, int n, int d, int q) {
+		this.p = p;
+		this.n = n;
+		this.d = d;
+		this.q = q;
+	}
+	
+	public boolean canSubtract(CoinVector other) {
+		return (other.p == 0 || p >= other.p)
+				&& (other.n == 0 || n >= other.n)
+				&& (other.d == 0 || d >= other.d)
+				&& (other.q == 0 || q >= other.q);
+	}
+	
+	public CoinVector subtract(CoinVector other) {
+		p -= other.p;
+		n -= other.n;
+		d -= other.d;
+		q -= other.q;
+		return this;
+	}
+	
+	public CoinVector add(CoinVector other) {
+		p += other.p;
+		n += other.n;
+		d += other.d;
+		q += other.q;
+		return this;
+	}
+	
+	public boolean isZero() {
+		return p == 0 && n == 0 && d == 0 && q == 0;
+	}
+	
+	public int numCoins() {
+		return p + n + d + q;
+	}
+	
+	public String toString() {
+		return "(p: " + p + " n: " + n + " d: " + d + " q: " + q + ")";
+	}
+	
+	public boolean isValid() {
+		return p >= 0 && n >= 0 && d >= 0 && q >= 0;
+	}
+}

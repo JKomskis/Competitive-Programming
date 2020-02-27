@@ -1,0 +1,71 @@
+import java.util.*;
+
+public class mathemagicians {
+	public static void main(String[] args) {
+		Scanner in = new Scanner(System.in);
+		int n = in.nextInt();
+		
+		String state = in.next();
+		String desired = in.next();
+		
+		HashSet<String> seen = new HashSet<>();
+		Queue<String> queue = new LinkedList<>();
+		queue.add(state);
+		
+		while(!queue.isEmpty()) {
+			String curr = queue.poll();
+			for(int i = 0; i < curr.length(); ++i) {
+				if(i == 0) {
+					String newState = curr.charAt(curr.length()-1) + curr.substring(1);
+					//System.out.println(newState);
+					if(!seen.contains(newState)) {
+						seen.add(newState);
+						queue.add(newState);
+					}
+					newState = curr.charAt(1) + curr.substring(1);
+					//System.out.println(newState);
+					if(!seen.contains(newState)) {
+						seen.add(newState);
+						queue.add(newState);
+					}
+				} else if(i == curr.length()-1) {
+					String newState = curr.substring(0, curr.length()-1) + curr.charAt(0);
+					//System.out.println(newState);
+					if(!seen.contains(newState)) {
+						seen.add(newState);
+						queue.add(newState);
+					}
+					newState = curr.substring(0, curr.length()-1) + curr.charAt(curr.length()-1);
+					//System.out.println(newState);
+					if(!seen.contains(newState)) {
+						seen.add(newState);
+						queue.add(newState);
+					}
+				} else {
+					String newState = curr.substring(0, i) + curr.charAt(i-1) + curr.substring(i+1);
+					//System.out.println(newState);
+					if(!seen.contains(newState)) {
+						seen.add(newState);
+						queue.add(newState);
+					}
+					newState = curr.substring(0, i) + curr.charAt(i+1) + curr.substring(i+1);
+					//System.out.println(newState);
+					if(!seen.contains(newState)) {
+						seen.add(newState);
+						queue.add(newState);
+					}
+				}
+			}
+			
+			if(seen.contains(desired)) {
+				break;
+			}
+		}
+		
+		if(seen.contains(desired)) {
+			System.out.println("yes");
+		} else {
+			System.out.println("no");
+		}
+	}
+}
