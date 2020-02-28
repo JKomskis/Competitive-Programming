@@ -1,5 +1,6 @@
 {
     "files.associations": {
+        "*.tex": "latex",
         "iostream": "cpp",
         "unordered_map": "cpp",
         "cmath": "cpp",
@@ -9,6 +10,7 @@
         "string_view": "cpp",
         "regex": "cpp",
         "vector": "cpp",
-        "tuple": "cpp"
+        "tuple": "cpp",
+        "ostream": "cpp"
     }
 }
