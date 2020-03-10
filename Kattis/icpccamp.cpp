@@ -26,10 +26,8 @@ int main() {
         int matched = 0;
         auto this_Qs = Qs;
         for(auto p: Ps) {
-            // auto iter = this_Qs.lower_bound(min(p-mid, S-p));
             auto iter = this_Qs.upper_bound(min(p+mid, S-p));
             if(iter != begin(this_Qs)) --iter;
-            // cout << "p " << p << " iter " << iter->first << endl;
             if(iter != end(this_Qs) && p + iter->first <= S && abs(p - iter->first) <= mid) {
                 ++matched;
                 --iter->second;
