@@ -1,0 +1,43 @@
+#include <bits/stdc++.h>
+
+using namespace std;
+
+void solve(int curr_loc, vector<unordered_set<int>> &graph, double prob, double &ans, int length)
+{
+    if (curr_loc == graph.size() - 1)
+    {
+        //cout << "prob " << curr_loc << " " << length << " " << prob << " " << length * prob << endl;
+        ans += prob * length;
+        return;
+    }
+
+    if (length != 0 && prob * length < 0.0000000001)
+    {
+        return;
+    }
+
+    for (auto neighbor : graph[curr_loc])
+    {
+        solve(neighbor, graph, prob / graph[curr_loc].size(), ans, length + 1);
+    }
+}
+
+int main()
+{
+    int N, M;
+    cin >> N >> M;
+
+    vector<unordered_set<int>> graph;
+    graph.resize(N);
+    for (int i = 0; i < M; ++i)
+    {
+        int a, b;
+        cin >> a >> b;
+        graph[a].insert(b);
+        graph[b].insert(a);
+    }
+
+    double ans = 0;
+    solve(0, graph, 1, ans, 0);
+    cout << fixed << setprecision(6) << ans;
+}

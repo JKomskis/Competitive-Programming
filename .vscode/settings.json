@@ -11,6 +11,7 @@
         "regex": "cpp",
         "vector": "cpp",
         "tuple": "cpp",
-        "ostream": "cpp"
+        "ostream": "cpp",
+        "random": "cpp"
     }
 }

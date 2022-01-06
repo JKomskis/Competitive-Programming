@@ -1,0 +1,105 @@
+#include <bits/stdc++.h>
+
+using namespace std;
+
+int main()
+{
+    int N;
+    cin >> N;
+    long nums[100000];
+    for (int i = 0; i < N; ++i)
+    {
+        cin >> nums[i];
+    }
+
+    long prefix = nums[0], suffix = 0, prefixIdx = 1, suffixIdx = N - 1;
+    unordered_set<long> prefixSet, suffixSet;
+    prefixSet.insert(nums[0]);
+    while (prefixIdx <= suffixIdx)
+    {
+        //cout << "here " << prefixIdx << " " << suffixIdx << endl;
+        if (prefix <= suffix)
+        {
+            prefix += nums[prefixIdx];
+            prefixSet.insert(nums[prefixIdx]);
+            ++prefixIdx;
+        }
+        else
+        {
+            suffix += nums[suffixIdx];
+            suffixSet.insert(nums[suffixIdx]);
+            --suffixIdx;
+        }
+    }
+
+    //cout << prefix << " " << suffix << endl;
+    //cout << prefixIdx << " " << suffixIdx << endl;
+    // cout << "prefixSet: ";
+    // for (int num : prefixSet)
+    // {
+    //     cout << num << " ";
+    // }
+    // cout << endl;
+
+    if (prefix == suffix)
+    {
+        cout << "YES";
+    }
+    else if (prefix < suffix)
+    {
+        if ((suffix - prefix) % 2 == 1)
+        {
+            cout << "NO";
+            return 0;
+        }
+
+        long diff = (suffix - prefix) / 2;
+        long numToFind = diff;
+        long transferIdx = prefixIdx - 1;
+        //cout << diff << " " << transferIdx << endl;
+        if (suffixSet.count(numToFind) == 1)
+        {
+            cout << "YES";
+            return 0;
+        }
+        while (transferIdx > 0)
+        {
+            numToFind += nums[transferIdx];
+            --transferIdx;
+            if (suffixSet.count(numToFind) == 1)
+            {
+                cout << "YES";
+                return 0;
+            }
+        }
+        cout << "NO";
+    }
+    else
+    {
+        if ((prefix - suffix) % 2 == 1)
+        {
+            cout << "NO";
+            return 0;
+        }
+
+        long diff = (prefix - suffix) / 2;
+        long numToFind = diff;
+        long transferIdx = suffixIdx + 1;
+        if (prefixSet.count(numToFind) == 1)
+        {
+            cout << "YES";
+            return 0;
+        }
+        while (transferIdx < N)
+        {
+            numToFind += nums[transferIdx];
+            ++transferIdx;
+            if (prefixSet.count(numToFind) == 1)
+            {
+                cout << "YES";
+                return 0;
+            }
+        }
+        cout << "NO";
+    }
+}
