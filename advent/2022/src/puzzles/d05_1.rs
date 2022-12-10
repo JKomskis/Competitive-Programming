@@ -1,0 +1,28 @@
+use scan_fmt;
+use std::io;
+
+pub fn solve() -> String {
+    // let mut stacks: Vec<Vec<char>> = vec![vec!['Z', 'N'], vec!['M', 'C', 'D'], vec!['P']];
+    let mut stacks: Vec<Vec<char>> = vec![
+        vec!['D', 'T', 'W', 'F', 'J', 'S', 'H', 'N'],
+        vec!['H', 'R', 'P', 'Q', 'T', 'N', 'B', 'G'],
+        vec!['L', 'Q', 'V'],
+        vec!['N', 'B', 'S', 'W', 'R', 'Q'],
+        vec!['N', 'D', 'F', 'T', 'V', 'M', 'B'],
+        vec!['M', 'D', 'B', 'V', 'H', 'T', 'R'],
+        vec!['D', 'B', 'Q', 'J'],
+        vec!['D', 'N', 'J', 'V', 'R', 'Z', 'H', 'Q'],
+        vec!['B', 'N', 'H', 'M', 'S'],
+    ];
+    for line in io::stdin().lines().map(|x| x.unwrap()) {
+        let (quant, source, dest) =
+            scan_fmt!(&line, "move {d} from {d} to {d}", u32, usize, usize).unwrap();
+
+        for _ in 0..quant {
+            let top = stacks[source - 1].pop().unwrap();
+            stacks[dest - 1].push(top);
+        }
+    }
+
+    stacks.iter().map(|x| x.last().unwrap()).collect()
+}
