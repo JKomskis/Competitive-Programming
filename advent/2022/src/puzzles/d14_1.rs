@@ -11,7 +11,7 @@ use std::{
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 struct Point(i32, i32);
 impl Point {
-    fn below(&self) -> Point {
+    fn down(&self) -> Point {
         Point(self.0, self.1 + 1)
     }
 
@@ -31,50 +31,8 @@ impl fmt::Debug for Point {
 }
 
 #[derive(Debug)]
-struct Segment {
-    start: Point,
-    end: Point,
-}
-
-impl Segment {
-    fn from(p1: Point, p2: Point) -> Segment {
-        if p1.0 != p2.0 {
-            if p1.0 < p2.0 {
-                Segment { start: p1, end: p2 }
-            } else {
-                Segment { start: p2, end: p1 }
-            }
-        } else {
-            // Vertical segment
-            // y axis is inverted
-            if p1.1 < p2.1 {
-                Segment { start: p1, end: p2 }
-            } else {
-                Segment { start: p2, end: p1 }
-            }
-        }
-    }
-
-    fn contains_point(&self, p: Point) -> bool {
-        if self.start.0 != self.end.0 {
-            // Horizontal segment
-            self.start.0 <= p.0 && self.end.0 >= p.0 && self.start.1 == p.1
-        } else {
-            // Vertical segment
-            self.start.0 == p.0 && self.start.1 <= p.1 && self.end.1 >= p.1
-        }
-    }
-}
-
-#[derive(Debug)]
 struct Path {
-    segments: Vec<Segment>,
-}
-
-impl Path {
-    fn contains_point(&self, p: Point) -> bool {
-        self.segments.iter().any(|s| s.contains_point(p))
-    }
+    points: Vec<Point>,
 }
 
 fn integer(s: &str) -> IResult<&str, i32> {
@@ -93,46 +51,43 @@ fn path(s: &str) -> IResult<&str, Path> {
     // Get segment
     let (s, points) = separated_list0(tag(" -> "), point)(s)?;
 
-    let mut path = Path { segments: vec![] };
-    for i in 1..points.len() {
-        path.segments.push(Segment::from(points[i - 1], points[i]));
-    }
-
-    IResult::Ok((s, path))
+    IResult::Ok((s, Path { points }))
 }
 
-fn point_clear(p: Point, paths: &Vec<Path>, sand: &HashSet<Point>) -> bool {
-    paths.iter().all(|path| !path.contains_point(p)) && !sand.contains(&p)
+fn point_clear(p: Point, rock: &HashSet<Point>, sand: &HashSet<Point>) -> bool {
+    !rock.contains(&p) && !sand.contains(&p)
 }
 
-fn get_bounds(paths: &Vec<Path>) -> (Point, Point) {
+fn get_bounds(rock: &HashSet<Point>, sand: &HashSet<Point>) -> (Point, Point) {
     let (mut min_point, mut max_point) = (Point(1000, 0), Point(-1000, -1000));
 
-    for path in paths {
-        for segment in &path.segments {
-            min_point.0 = min(min_point.0, segment.start.0);
-            min_point.0 = min(min_point.0, segment.end.0);
-            min_point.1 = min(min_point.1, segment.start.1);
-            min_point.1 = min(min_point.1, segment.end.1);
+    for r in rock {
+        min_point.0 = min(min_point.0, r.0);
+        min_point.1 = min(min_point.1, r.1);
 
-            max_point.0 = max(max_point.0, segment.start.0);
-            max_point.0 = max(max_point.0, segment.end.0);
-            max_point.1 = max(max_point.1, segment.start.1);
-            max_point.1 = max(max_point.1, segment.end.1);
-        }
+        max_point.0 = max(max_point.0, r.0);
+        max_point.1 = max(max_point.1, r.1);
+    }
+
+    for s in sand {
+        min_point.0 = min(min_point.0, s.0);
+        min_point.1 = min(min_point.1, s.1);
+
+        max_point.0 = max(max_point.0, s.0);
+        max_point.1 = max(max_point.1, s.1);
     }
 
     (min_point, max_point)
 }
 
-fn draw(paths: &Vec<Path>, sand: &HashSet<Point>) {
-    let (min_point, max_point) = get_bounds(paths);
+fn draw(rock: &HashSet<Point>, sand: &HashSet<Point>) {
+    let (min_point, max_point) = get_bounds(rock, sand);
 
     for y in min_point.1..max_point.1 + 1 {
         for x in min_point.0..max_point.0 + 1 {
             let curr_point = Point(x, y);
 
-            if paths.iter().any(|path| path.contains_point(curr_point)) {
+            if rock.contains(&curr_point) {
                 print!("#");
             } else if sand.contains(&curr_point) {
                 print!("o")
@@ -153,19 +108,50 @@ pub fn solve() -> String {
         .collect();
 
     let source = Point(500, 0);
+    let mut rock = HashSet::new();
     let mut sand = HashSet::new();
+
+    for path in paths {
+        for i in 1..path.points.len() {
+            let (mut p1, mut p2) = (path.points[i - 1], path.points[i]);
+            if p1.0 != p2.0 {
+                // Horizontal segment
+                if p1.0 > p2.0 {
+                    (p1, p2) = (p2, p1)
+                }
+                let mut curr = p1;
+                while curr != p2 {
+                    rock.insert(curr);
+                    curr = curr.right();
+                }
+                rock.insert(p2);
+            } else {
+                // Vertical segment
+                // y axis is inverted
+                if p1.1 > p2.1 {
+                    (p1, p2) = (p2, p1)
+                }
+                let mut curr = p1;
+                while curr != p2 {
+                    rock.insert(curr);
+                    curr = curr.down();
+                }
+                rock.insert(p2);
+            }
+        }
+    }
 
     let mut end_condition = false;
     while !end_condition {
         let mut curr_sand = source;
 
         loop {
-            if point_clear(curr_sand.below(), &paths, &sand) {
-                curr_sand = curr_sand.below();
-            } else if point_clear(curr_sand.left().below(), &paths, &sand) {
-                curr_sand = curr_sand.left().below();
-            } else if point_clear(curr_sand.right().below(), &paths, &sand) {
-                curr_sand = curr_sand.right().below();
+            if point_clear(curr_sand.down(), &rock, &sand) {
+                curr_sand = curr_sand.down();
+            } else if point_clear(curr_sand.left().down(), &rock, &sand) {
+                curr_sand = curr_sand.left().down();
+            } else if point_clear(curr_sand.right().down(), &rock, &sand) {
+                curr_sand = curr_sand.right().down();
             } else {
                 break;
             }
@@ -181,6 +167,6 @@ pub fn solve() -> String {
         }
     }
 
-    // draw(&paths, &sand);
+    draw(&rock, &sand);
     sand.len().to_string()
 }
