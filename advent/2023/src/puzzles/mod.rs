@@ -1,11 +1,11 @@
 pub mod d01_1;
 pub mod d01_2;
-// pub mod d02_1;
-// pub mod d02_2;
-// pub mod d03_1;
-// pub mod d03_2;
-// pub mod d04_1;
-// pub mod d04_2;
+pub mod d02_1;
+pub mod d02_2;
+pub mod d03_1;
+pub mod d03_2;
+pub mod d04_1;
+pub mod d04_2;
 // pub mod d05_1;
 // pub mod d05_2;
 // pub mod d06_1;

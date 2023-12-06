@@ -1,10 +1,12 @@
 use clap::Parser;
 use std::time::Instant;
+
 mod puzzles;
 use puzzles::*;
+mod util;
 
-// #[macro_use]
-// extern crate scan_fmt;
+#[macro_use]
+extern crate scan_fmt;
 
 /// Advent of Code 2023 in Rust
 #[derive(Parser, Debug)]
@@ -41,12 +43,12 @@ fn main() {
     match (args.day, args.part) {
         (d @ 1, p @ 1) => solve_timed(d, p, d01_1::solve),
         (d @ 1, p @ 2) => solve_timed(d, p, d01_2::solve),
-        // (d @ 2, p @ 1) => solve_timed(d, p, d02_1::solve),
-        // (d @ 2, p @ 2) => solve_timed(d, p, d02_2::solve),
-        // (d @ 3, p @ 1) => solve_timed(d, p, d03_1::solve),
-        // (d @ 3, p @ 2) => solve_timed(d, p, d03_2::solve),
-        // (d @ 4, p @ 1) => solve_timed(d, p, d04_1::solve),
-        // (d @ 4, p @ 2) => solve_timed(d, p, d04_2::solve),
+        (d @ 2, p @ 1) => solve_timed(d, p, d02_1::solve),
+        (d @ 2, p @ 2) => solve_timed(d, p, d02_2::solve),
+        (d @ 3, p @ 1) => solve_timed(d, p, d03_1::solve),
+        (d @ 3, p @ 2) => solve_timed(d, p, d03_2::solve),
+        (d @ 4, p @ 1) => solve_timed(d, p, d04_1::solve),
+        (d @ 4, p @ 2) => solve_timed(d, p, d04_2::solve),
         // (d @ 5, p @ 1) => solve_timed(d, p, d05_1::solve),
         // (d @ 5, p @ 2) => solve_timed(d, p, d05_2::solve),
         // (d @ 6, p @ 1) => solve_timed(d, p, d06_1::solve),
