@@ -1,37 +1,43 @@
 use std::{collections::HashSet, io};
 
 pub fn solve() -> String {
-    let lines = io::stdin()
+    let mut quantities = Vec::new();
+    io::stdin()
         .lines()
         .map(|line| line.unwrap())
-        .collect::<Vec<_>>();
+        .for_each(|line| {
+            let parts: Vec<&str> = line.split(|char| char == ':' || char == '|').collect();
+            let card_num = parts[0]
+                .split_ascii_whitespace()
+                .nth(1)
+                .unwrap()
+                .parse::<usize>()
+                .unwrap();
 
-    let mut quantities = vec![1_i64; lines.len()];
+            if quantities.len() < card_num {
+                quantities.push(1);
+            }
 
-    for (card_num, line) in lines.iter().enumerate() {
-        let contents_start = ": ";
-        let contents = &line[line.find(contents_start).unwrap() + contents_start.len()..];
+            let winning_numbers: HashSet<i32> = parts[1]
+                .split_ascii_whitespace()
+                .map(|num| num.parse().unwrap())
+                .collect();
 
-        let numbers_split = contents.find('|').unwrap();
-        let winning_numbers = contents[..numbers_split]
-            .trim()
-            .split_whitespace()
-            .map(|n| n.trim().parse::<i32>().unwrap())
-            .collect::<HashSet<_>>();
-        let card_numbers = contents[numbers_split + 1..]
-            .trim()
-            .split_whitespace()
-            .map(|n| n.trim().parse::<i32>().unwrap())
-            .collect::<Vec<_>>();
+            let my_numbers: HashSet<i32> = parts[2]
+                .split_ascii_whitespace()
+                .map(|num| num.parse().unwrap())
+                .collect();
 
-        let num_matching = card_numbers.iter().fold(0, |acc, x| {
-            acc + if winning_numbers.contains(x) { 1 } else { 0 }
+            let num_matching = winning_numbers.intersection(&my_numbers).count();
+            for i in 1..=num_matching {
+                let card_copy = card_num + i;
+                if quantities.len() < card_copy {
+                    quantities.push(1);
+                }
+
+                quantities[card_copy - 1] += quantities[card_num - 1];
+            }
         });
 
-        for next_card in card_num + 1..card_num + 1 + num_matching {
-            quantities[next_card] += quantities[card_num];
-        }
-    }
-
-    quantities.iter().sum::<i64>().to_string()
+    quantities.iter().sum::<i32>().to_string()
 }

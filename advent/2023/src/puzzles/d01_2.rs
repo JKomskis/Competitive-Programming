@@ -1,131 +1,56 @@
 use std::io;
 
-#[derive(Copy, Clone, Debug)]
-struct Digit {
-    text: &'static str,
-    value: u32,
-}
-
-fn is_digit(str: &str, digits: &[Digit; 19]) -> Option<Digit> {
-    for digit in digits {
-        if str.starts_with(digit.text) {
-            return Some(*digit);
-        }
-    }
-    None
-}
-
 pub fn solve() -> String {
-    let digits = [
-        Digit {
-            text: "one",
-            value: 1,
-        },
-        Digit {
-            text: "two",
-            value: 2,
-        },
-        Digit {
-            text: "three",
-            value: 3,
-        },
-        Digit {
-            text: "four",
-            value: 4,
-        },
-        Digit {
-            text: "five",
-            value: 5,
-        },
-        Digit {
-            text: "six",
-            value: 6,
-        },
-        Digit {
-            text: "seven",
-            value: 7,
-        },
-        Digit {
-            text: "eight",
-            value: 8,
-        },
-        Digit {
-            text: "nine",
-            value: 9,
-        },
-        Digit {
-            text: "0",
-            value: 0,
-        },
-        Digit {
-            text: "1",
-            value: 1,
-        },
-        Digit {
-            text: "2",
-            value: 2,
-        },
-        Digit {
-            text: "3",
-            value: 3,
-        },
-        Digit {
-            text: "4",
-            value: 4,
-        },
-        Digit {
-            text: "5",
-            value: 5,
-        },
-        Digit {
-            text: "6",
-            value: 6,
-        },
-        Digit {
-            text: "7",
-            value: 7,
-        },
-        Digit {
-            text: "8",
-            value: 8,
-        },
-        Digit {
-            text: "9",
-            value: 9,
-        },
+    let digit_strings = vec![
+        "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
     ];
 
-    let mut sum = 0;
+    let mut ans = 0;
 
-    for line in io::stdin().lines() {
-        let line_str = line.unwrap();
-        let line = line_str.as_bytes();
+    for line in io::stdin().lines().map(|line| line.unwrap()) {
+        let mut next_digit_char_expected = vec![0; digit_strings.len()];
 
         let mut first_digit = None;
         let mut last_digit = None;
 
-        for i in 0..line.len() {
-            let substr = &line[i..];
-            if let Some(digit_val) = is_digit(std::str::from_utf8(substr).unwrap(), &digits) {
-                first_digit = Some(digit_val.value);
-                break;
+        for char in line.chars() {
+            let mut curr_digit = None;
+            if let Some(digit) = char.to_digit(10) {
+                curr_digit = Some(digit);
+            } else {
+                for i in 0..digit_strings.len() {
+                    if char
+                        == digit_strings[i]
+                            .chars()
+                            .nth(next_digit_char_expected[i])
+                            .unwrap()
+                    {
+                        next_digit_char_expected[i] += 1;
+
+                        if next_digit_char_expected[i] == digit_strings[i].len() {
+                            curr_digit = Some(i as u32 + 1);
+                            next_digit_char_expected[i] = 0;
+                        }
+                    } else if char == digit_strings[i].chars().nth(0).unwrap() {
+                        next_digit_char_expected[i] = 1;
+                    } else {
+                        next_digit_char_expected[i] = 0;
+                    }
+                }
+            }
+
+            if curr_digit != None {
+                if first_digit == None {
+                    first_digit = curr_digit;
+                }
+
+                last_digit = curr_digit;
             }
         }
 
-        for i in (0..line.len()).rev() {
-            let substr = &line[i..];
-            if let Some(digit_val) = is_digit(std::str::from_utf8(substr).unwrap(), &digits) {
-                last_digit = Some(digit_val.value);
-                break;
-            }
-        }
-
-        let line_val = first_digit.unwrap() * 10 + last_digit.unwrap();
-
-        // print!("{} ", line_val);
-
-        sum += line_val;
+        let combined_digits = first_digit.unwrap() * 10 + last_digit.unwrap();
+        ans += combined_digits;
     }
 
-    sum.to_string()
+    return ans.to_string();
 }

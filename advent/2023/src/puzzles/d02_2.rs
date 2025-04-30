@@ -1,25 +1,26 @@
 use std::{collections::HashMap, io};
 
 pub fn solve() -> String {
-    io::stdin()
-        .lines()
-        .map(|line| line.unwrap())
-        .map(|line| -> u32 {
-            let mut max_values = HashMap::new();
+    let mut ans = 0;
+    for line in io::stdin().lines().map(|line| line.unwrap()) {
+        let mut min_amounts = HashMap::from([("red", 0), ("green", 0), ("blue", 0)]);
 
-            let contents_start = ": ";
-            let contents = &line[line.find(contents_start).unwrap() + contents_start.len()..];
-            for round in contents.split("; ") {
-                for part in round.split(", ") {
-                    let (num, color) = scan_fmt!(part, "{d} {}", u32, String).unwrap();
+        let game_sep = line.find(':').unwrap();
 
-                    let new_value = std::cmp::max(*max_values.get(&color).unwrap_or(&0), num);
-                    max_values.insert(color, new_value);
+        for round in line[game_sep + 2..].split("; ") {
+            for contents in round.split(", ") {
+                let num_color_sep_idx = contents.find(' ').unwrap();
+                let quantity = contents[0..num_color_sep_idx].parse::<u32>().unwrap();
+                let color = &contents[num_color_sep_idx + 1..];
+
+                if let Some(curr_value) = min_amounts.get_mut(color) {
+                    *curr_value = std::cmp::max(*curr_value, quantity);
                 }
             }
+        }
 
-            max_values.values().fold(1, |acc, x| acc * x)
-        })
-        .sum::<u32>()
-        .to_string()
+        ans += min_amounts["red"] * min_amounts["green"] * min_amounts["blue"];
+    }
+
+    ans.to_string()
 }

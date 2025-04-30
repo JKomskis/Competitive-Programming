@@ -1,84 +1,52 @@
-use std::io;
-
-use crate::util::grid::Grid;
-use crate::util::grid::Location;
-use crate::util::point::Point;
-
-fn get_number(grid: &Grid<char>, starting_location: Point) -> i32 {
-    if !grid.is_valid(starting_location) || !grid.get(starting_location).unwrap().is_numeric() {
-        return 0;
-    }
-
-    let mut current_location = starting_location;
-    while let Some(c) = grid.get(current_location.left()) {
-        if c.is_numeric() {
-            current_location = current_location.left();
-        } else {
-            break;
-        }
-    }
-
-    let mut value = 0;
-    while let Some(c) = grid.get(current_location) {
-        if c.is_numeric() {
-            value = value * 10 + ((*c as u8) - ('0' as u8)) as i32;
-            current_location = current_location.right();
-        } else {
-            break;
-        }
-    }
-
-    value
-}
+use crate::util::grid::{Grid, Point};
+use std::{
+    collections::{HashMap, HashSet},
+    io,
+};
 
 pub fn solve() -> String {
-    let chars = io::stdin()
+    let input: Vec<Vec<char>> = io::stdin()
         .lines()
         .map(|line| line.unwrap().chars().collect())
-        .collect::<Vec<_>>();
+        .collect();
 
-    let mut sum = 0;
-    let grid = Grid::new(chars);
+    let grid = Grid::new(input);
+    let mut curr_number = 0;
+    let mut curr_gears = HashSet::new();
+    let mut gears_to_cogs = HashMap::new();
+    for r in 0..grid.rows() {
+        for c in 0..grid.cols() {
+            let val = grid.get(Point::new(r, c)).unwrap();
+            if let Some(digit_val) = val.to_digit(10) {
+                curr_number = curr_number * 10 + digit_val;
 
-    for Location { point, value: val } in &grid {
-        if *val != '*' {
-            continue;
-        }
-
-        let mut neighboring_numbers = Vec::new();
-
-        let mut points_to_process = vec![point.left(), point.right()];
-
-        if let Some(c) = grid.get(point.up()) {
-            if c.is_numeric() {
-                points_to_process.push(point.up());
+                curr_gears.extend(
+                    grid.neighbors(Point::new(r, c))
+                        .iter()
+                        .filter(|(_, &val)| val == '*')
+                        .map(|&(point, _)| point),
+                );
             } else {
-                points_to_process.push(point.up().left());
-                points_to_process.push(point.up().right());
-            }
-        }
-
-        if let Some(c) = grid.get(point.down()) {
-            if c.is_numeric() {
-                points_to_process.push(point.down());
-            } else {
-                points_to_process.push(point.down().left());
-                points_to_process.push(point.down().right());
-            }
-        }
-
-        for point in points_to_process {
-            if let Some(c) = grid.get(point) {
-                if c.is_numeric() {
-                    neighboring_numbers.push(get_number(&grid, point));
+                // println!("Found number: {}", curr_number);
+                for gear in &curr_gears {
+                    if !gears_to_cogs.contains_key(gear) {
+                        gears_to_cogs.insert(*gear, vec![curr_number]);
+                    } else {
+                        gears_to_cogs.get_mut(gear).unwrap().push(curr_number);
+                    }
                 }
-            }
-        }
 
-        if neighboring_numbers.len() == 2 {
-            sum += neighboring_numbers[0] * neighboring_numbers[1];
+                curr_number = 0;
+                curr_gears.clear();
+            }
         }
     }
 
-    sum.to_string()
+    gears_to_cogs
+        .values()
+        .filter(|vec| vec.len() == 2)
+        .map(|vec| vec[0] * vec[1])
+        .reduce(|acc, val| acc + val)
+        .unwrap()
+        .to_string()
 }

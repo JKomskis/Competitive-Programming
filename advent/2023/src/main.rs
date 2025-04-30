@@ -5,7 +5,7 @@ mod puzzles;
 use puzzles::*;
 mod util;
 
-#[macro_use]
+// #[macro_use]
 extern crate scan_fmt;
 
 /// Advent of Code 2023 in Rust

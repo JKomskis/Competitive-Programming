@@ -1,27 +1,25 @@
 use std::io;
 
 pub fn solve() -> String {
-    let mut sum = 0;
+    let mut ans = 0;
 
-    for line in io::stdin().lines() {
-        let line = line.unwrap();
+    for line in io::stdin().lines().map(|line| line.unwrap()) {
+        let mut first_digit: Option<u32> = None;
+        let mut last_digit: Option<u32> = None;
 
-        let mut first_digit = None;
-        let mut last_digit = None;
-
-        for c in line.chars() {
-            if c.is_numeric() {
-                if first_digit.is_none() {
-                    first_digit = Some(c.to_digit(10).unwrap());
+        for char in line.chars() {
+            if let Some(digit) = char.to_digit(10) {
+                if first_digit == None {
+                    first_digit = Some(digit);
                 }
-                last_digit = Some(c.to_digit(10).unwrap());
+
+                last_digit = Some(digit);
             }
         }
 
-        let line_val = first_digit.unwrap() * 10 + last_digit.unwrap();
-
-        sum += line_val;
+        let combined_val = first_digit.unwrap() * 10 + last_digit.unwrap();
+        ans += combined_val;
     }
 
-    sum.to_string()
+    return ans.to_string();
 }

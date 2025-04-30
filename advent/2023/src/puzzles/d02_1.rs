@@ -1,46 +1,38 @@
 use std::{collections::HashMap, io};
 
 pub fn solve() -> String {
-    let limits = HashMap::from([
-        (String::from("red"), 12),
-        (String::from("green"), 13),
-        (String::from("blue"), 14),
-    ]);
+    let max_amounts = HashMap::from([("red", 12), ("green", 13), ("blue", 14)]);
 
-    let mut sum = 0;
+    let mut ans = 0;
+    for line in io::stdin().lines().map(|line| line.unwrap()) {
+        let mut possible = true;
 
-    for (game, line) in io::stdin().lines().enumerate() {
-        let line = line.unwrap();
-        let mut game_possible = true;
+        let game_sep = line.find(':').unwrap();
+        let game_num = line[line.find(' ').unwrap() + 1..game_sep]
+            .parse::<u32>()
+            .unwrap();
 
-        let contents_start = ": ";
-        let contents = &line[line.find(contents_start).unwrap() + contents_start.len()..];
-        for round in contents.split("; ") {
-            for part in round.split(", ") {
-                let (num, color) = scan_fmt!(part, "{d} {}", u32, String).unwrap();
+        for round in line[game_sep + 2..].split("; ") {
+            for contents in round.split(", ") {
+                let num_color_sep_idx = contents.find(' ').unwrap();
+                let quantity = contents[0..num_color_sep_idx].parse::<u32>().unwrap();
+                let color = &contents[num_color_sep_idx + 1..];
 
-                match limits.get(&color) {
-                    Some(limit) => {
-                        if num > *limit {
-                            game_possible = false;
-                            break;
-                        }
-                    }
-                    None => {
-                        panic!("Invalid color: {}", color)
-                    }
+                if quantity > max_amounts[color] {
+                    possible = false;
+                    break;
                 }
             }
 
-            if !game_possible {
+            if !possible {
                 break;
             }
         }
 
-        if game_possible {
-            sum += game + 1;
+        if possible {
+            ans += game_num;
         }
     }
 
-    sum.to_string()
+    ans.to_string()
 }

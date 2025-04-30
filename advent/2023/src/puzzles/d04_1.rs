@@ -5,26 +5,23 @@ pub fn solve() -> String {
         .lines()
         .map(|line| line.unwrap())
         .map(|line| {
-            let contents_start = ": ";
-            let contents = &line[line.find(contents_start).unwrap() + contents_start.len()..];
+            let parts: Vec<&str> = line.split(|char| char == ':' || char == '|').collect();
+            let winning_numbers: HashSet<i32> = parts[1]
+                .split_ascii_whitespace()
+                .map(|num| num.parse().unwrap())
+                .collect();
 
-            let numbers_split = contents.find('|').unwrap();
-            let winning_numbers = contents[..numbers_split]
-                .trim()
-                .split_whitespace()
-                .map(|n| n.trim().parse::<i32>().unwrap())
-                .collect::<HashSet<_>>();
-            let card_numbers = contents[numbers_split + 1..]
-                .trim()
-                .split_whitespace()
-                .map(|n| n.trim().parse::<i32>().unwrap())
-                .collect::<Vec<_>>();
+            let my_numbers: HashSet<i32> = parts[2]
+                .split_ascii_whitespace()
+                .map(|num| num.parse().unwrap())
+                .collect();
 
-            let num_matching = card_numbers.iter().fold(0, |acc, x| {
-                acc + if winning_numbers.contains(x) { 1 } else { 0 }
-            });
-
-            2_i32.pow(num_matching - 1)
+            let num_matching = winning_numbers.intersection(&my_numbers).count();
+            if num_matching > 0 {
+                2_i32.pow(num_matching as u32 - 1)
+            } else {
+                0
+            }
         })
         .sum::<i32>()
         .to_string()
