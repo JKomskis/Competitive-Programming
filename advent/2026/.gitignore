@@ -1,0 +1,6 @@
+# Build folder
+target
+
+# Ignore user input, but allow test inputs
+input/*.in
+!input/*-test.in
