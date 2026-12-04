@@ -3,6 +3,7 @@ use std::time::Instant;
 
 mod puzzles;
 use puzzles::*;
+mod util;
 
 /// Advent of Code 2026 in Rust
 #[derive(Parser, Debug)]

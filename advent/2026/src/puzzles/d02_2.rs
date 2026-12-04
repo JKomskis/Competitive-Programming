@@ -4,11 +4,13 @@ pub fn solve() -> String {
     // Pre-calculate distances
     let waypoints = "roygbvroygbv";
     let mut distances: HashMap<char, HashMap<char, usize>> = HashMap::new();
-    for i in 0..=5 { // start at each distinct waypoint
+    for i in 0..=5 {
+        // start at each distinct waypoint
         let start = waypoints.chars().nth(i).unwrap();
         distances.insert(start, HashMap::new());
-        for j in i+1..=i+6 { // iterate until we've seen each of the 6 waypoints
-        let end = waypoints.chars().nth(j).unwrap();
+        for j in i + 1..=i + 6 {
+            // iterate until we've seen each of the 6 waypoints
+            let end = waypoints.chars().nth(j).unwrap();
             distances.get_mut(&start).unwrap().insert(end, j - i);
         }
     }
