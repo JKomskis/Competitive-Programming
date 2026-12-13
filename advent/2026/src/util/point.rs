@@ -1,6 +1,6 @@
 use std::ops;
 
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Point {
     pub r: i32,
     pub c: i32,
@@ -25,5 +25,13 @@ impl ops::Sub<Point> for Point {
 
     fn sub(self, rhs: Point) -> Self::Output {
         Point::new(self.r - rhs.r, self.c - rhs.c)
+    }
+}
+
+impl ops::Mul<Point> for Point {
+    type Output = Point;
+
+    fn mul(self, rhs: Point) -> Self::Output {
+        Point::new(self.r * rhs.r, self.c * rhs.c)
     }
 }
