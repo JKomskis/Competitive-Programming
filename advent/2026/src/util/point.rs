@@ -35,3 +35,11 @@ impl ops::Mul<Point> for Point {
         Point::new(self.r * rhs.r, self.c * rhs.c)
     }
 }
+
+impl ops::Mul<i32> for Point {
+    type Output = Point;
+
+    fn mul(self, rhs: i32) -> Self::Output {
+        Point::new(self.r * rhs, self.c * rhs)
+    }
+}
