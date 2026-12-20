@@ -10,6 +10,11 @@ impl Point {
     pub fn new(r: i32, c: i32) -> Point {
         Point { r, c }
     }
+
+    pub const DOWN: Point = Point { r: 1, c: 0 };
+    pub const UP: Point = Point { r: -1, c: 0 };
+    pub const LEFT: Point = Point { r: 0, c: -1 };
+    pub const RIGHT: Point = Point { r: 0, c: 1 };
 }
 
 impl ops::Add<Point> for Point {

@@ -33,8 +33,4 @@ impl UnionFind {
             self.num_components -= 1;
         }
     }
-
-    pub fn num_components(&self) -> i32 {
-        self.num_components
-    }
 }
