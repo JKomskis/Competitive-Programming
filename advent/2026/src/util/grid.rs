@@ -1,4 +1,4 @@
-use std::fmt::Display;
+use std::fmt::{Debug, Display};
 
 use crate::util::point::Point;
 
@@ -85,5 +85,14 @@ impl<T: std::fmt::Display + Clone + PartialEq> Display for Grid<T> {
             writeln!(f, "")?;
         }
         Ok(())
+    }
+}
+
+impl<T> Debug for Grid<T>
+where
+    Self: Display,
+{
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        Display::fmt(self, f)
     }
 }

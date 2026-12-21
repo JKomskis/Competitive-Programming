@@ -61,7 +61,6 @@ fn main() {
         (d @ 11, p @ 1) => solve_timed(d, p, d11_1::solve),
         (d @ 11, p @ 2) => solve_timed(d, p, d11_2::solve),
         (d @ 12, p @ 1) => solve_timed(d, p, d12_1::solve),
-        (d @ 12, p @ 2) => solve_timed(d, p, d12_2::solve),
         (d, p) => panic!("Invalid day and part ({}, {})", d, p),
     }
 }

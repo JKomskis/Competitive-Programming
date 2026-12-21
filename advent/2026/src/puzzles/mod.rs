@@ -21,4 +21,3 @@ pub mod d10_2;
 pub mod d11_1;
 pub mod d11_2;
 pub mod d12_1;
-pub mod d12_2;
